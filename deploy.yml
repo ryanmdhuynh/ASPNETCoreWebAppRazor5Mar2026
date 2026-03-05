@@ -1,0 +1,26 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [ main ]
+permissions:
+  contents: write
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Publish
+        run: dotnet publish -c Release -o release
+      - name: Fix base-href
+        run: sed -i 's/<base href="\/" \/>/<base href="\/ASPNETCoreWebAppRazor5Mar2026\/" \/>/g' release/wwwroot/index.html
+      - name: Add .nojekyll
+        run: touch release/wwwroot/.nojekyll
+      - name: Deploy
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: release/wwwroot
+          branch: gh-pages
